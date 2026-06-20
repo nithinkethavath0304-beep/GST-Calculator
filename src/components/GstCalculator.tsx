@@ -19,7 +19,6 @@ export default function GstCalculator() {
   const [rate, setRate] = useState<number>(18);
   const [customRate, setCustomRate] = useState("");
   const [mode, setMode] = useState<Mode>("exclusive");
-  const [stamped, setStamped] = useState(false);
 
   const effectiveRate = customRate.trim() !== "" ? Number(customRate) : rate;
 
@@ -54,47 +53,32 @@ export default function GstCalculator() {
     };
   }, [amount, effectiveRate, mode, validAmount, validRate]);
 
-  function handleCalculate() {
-    if (result) {
-      setStamped(false);
-      requestAnimationFrame(() => requestAnimationFrame(() => setStamped(true)));
-    }
-  }
-
   return (
-    <div className="w-full max-w-md mx-auto">
-      {/* Receipt card */}
-      <div className="bg-[var(--color-paper)] text-[var(--color-ink)] rounded-sm shadow-2xl relative overflow-hidden">
-        {/* perforated top edge */}
-        <div
-          className="h-3 w-full"
-          style={{
-            backgroundImage:
-              "radial-gradient(circle, var(--color-ink) 3px, transparent 3px)",
-            backgroundSize: "16px 16px",
-            backgroundPosition: "8px -6px",
-          }}
-        />
-
-        <div className="px-6 sm:px-8 py-8">
-          <div className="text-center mb-6 border-b border-dashed border-[var(--color-slate)] pb-5">
-            <p className="font-mono text-[11px] tracking-[0.25em] uppercase text-[var(--color-slate)]">
-              Tax Invoice Worksheet
-            </p>
-            <h1 className="font-[family-name:var(--font-display)] font-semibold text-3xl mt-1">
+    <div className="w-full max-w-md mx-auto glow">
+      <div className="rounded-2xl bg-[var(--color-card)] border border-[var(--color-border)] shadow-[0_20px_60px_-15px_rgba(0,0,0,0.6)] overflow-hidden">
+        {/* Header */}
+        <div className="px-7 sm:px-8 pt-8 pb-6 border-b border-[var(--color-border)]">
+          <div className="flex items-center gap-2 mb-2">
+            <span className="h-2 w-2 rounded-full bg-[var(--color-accent)]" />
+            <p className="text-[11px] font-semibold tracking-[0.18em] uppercase text-[var(--color-text-dim)]">
               GST Calculator
-            </h1>
+            </p>
           </div>
+          <h1 className="text-2xl font-bold tracking-tight">
+            Calculate tax in seconds
+          </h1>
+        </div>
 
+        <div className="px-7 sm:px-8 py-7">
           {/* Mode toggle */}
-          <div className="flex rounded-sm overflow-hidden border border-[var(--color-ink)] mb-5 text-sm font-mono">
+          <div className="flex rounded-xl bg-[var(--color-bg-soft)] p-1 mb-6 text-sm font-medium border border-[var(--color-border)]">
             <button
               type="button"
               onClick={() => setMode("exclusive")}
-              className={`flex-1 py-2 transition-colors ${
+              className={`flex-1 py-2.5 rounded-lg transition-all ${
                 mode === "exclusive"
-                  ? "bg-[var(--color-ink)] text-[var(--color-paper)]"
-                  : "bg-transparent hover:bg-[var(--color-paper-dim)]"
+                  ? "bg-[var(--color-accent)] text-white shadow-sm"
+                  : "text-[var(--color-text-dim)] hover:text-[var(--color-text)]"
               }`}
             >
               Add GST
@@ -102,10 +86,10 @@ export default function GstCalculator() {
             <button
               type="button"
               onClick={() => setMode("inclusive")}
-              className={`flex-1 py-2 transition-colors border-l border-[var(--color-ink)] ${
+              className={`flex-1 py-2.5 rounded-lg transition-all ${
                 mode === "inclusive"
-                  ? "bg-[var(--color-ink)] text-[var(--color-paper)]"
-                  : "bg-transparent hover:bg-[var(--color-paper-dim)]"
+                  ? "bg-[var(--color-accent)] text-white shadow-sm"
+                  : "text-[var(--color-text-dim)] hover:text-[var(--color-text)]"
               }`}
             >
               Remove GST
@@ -113,33 +97,40 @@ export default function GstCalculator() {
           </div>
 
           {/* Amount input */}
-          <label className="block mb-4">
-            <span className="text-[11px] font-mono uppercase tracking-wider text-[var(--color-slate)]">
-              {mode === "exclusive" ? "Amount before GST (₹)" : "Total amount, GST included (₹)"}
+          <label className="block mb-5">
+            <span className="text-xs font-medium text-[var(--color-text-dim)]">
+              {mode === "exclusive"
+                ? "Amount before GST"
+                : "Total amount, GST included"}
             </span>
-            <input
-              type="number"
-              inputMode="decimal"
-              min="0"
-              step="0.01"
-              value={amountInput}
-              onChange={(e) => setAmountInput(e.target.value)}
-              className="mt-1.5 w-full bg-transparent border-b-2 border-[var(--color-ink)] font-mono text-2xl py-1 outline-none focus:border-[var(--color-stamp)] transition-colors"
-              placeholder="0.00"
-            />
+            <div className="mt-2 flex items-center gap-2 rounded-xl bg-[var(--color-bg-soft)] border border-[var(--color-border)] px-4 py-3 focus-within:border-[var(--color-accent)] transition-colors">
+              <span className="font-[family-name:var(--font-mono)] text-[var(--color-text-dim)] text-lg">
+                ₹
+              </span>
+              <input
+                type="number"
+                inputMode="decimal"
+                min="0"
+                step="0.01"
+                value={amountInput}
+                onChange={(e) => setAmountInput(e.target.value)}
+                className="w-full bg-transparent font-[family-name:var(--font-mono)] text-2xl font-semibold outline-none placeholder:text-[var(--color-text-dim)]"
+                placeholder="0.00"
+              />
+            </div>
             {!validAmount && amountInput !== "" && (
-              <span className="text-[var(--color-stamp)] text-xs font-mono mt-1 block">
+              <span className="text-red-400 text-xs mt-1.5 block">
                 Enter a valid, non-negative amount.
               </span>
             )}
           </label>
 
           {/* Rate selector */}
-          <div className="mb-6">
-            <span className="text-[11px] font-mono uppercase tracking-wider text-[var(--color-slate)]">
-              GST Rate
+          <div className="mb-2">
+            <span className="text-xs font-medium text-[var(--color-text-dim)]">
+              GST rate
             </span>
-            <div className="grid grid-cols-4 gap-2 mt-1.5">
+            <div className="grid grid-cols-4 gap-2 mt-2">
               {SLABS.map((slab) => (
                 <button
                   key={slab}
@@ -148,10 +139,10 @@ export default function GstCalculator() {
                     setRate(slab);
                     setCustomRate("");
                   }}
-                  className={`py-2 text-sm font-mono rounded-sm border transition-colors ${
+                  className={`py-2.5 text-sm font-semibold rounded-lg border transition-all ${
                     customRate.trim() === "" && rate === slab
-                      ? "bg-[var(--color-gold)] border-[var(--color-gold)] text-[var(--color-ink)] font-semibold"
-                      : "border-[var(--color-slate)] hover:border-[var(--color-ink)]"
+                      ? "bg-[var(--color-accent)]/15 border-[var(--color-accent)] text-[var(--color-accent-soft)]"
+                      : "border-[var(--color-border)] text-[var(--color-text-dim)] hover:border-[var(--color-text-dim)] hover:text-[var(--color-text)]"
                   }`}
                 >
                   {slab}%
@@ -166,77 +157,55 @@ export default function GstCalculator() {
               step="0.01"
               value={customRate}
               onChange={(e) => setCustomRate(e.target.value)}
-              placeholder="Custom rate (%)"
-              className="mt-2 w-full bg-transparent border border-[var(--color-slate)] rounded-sm font-mono text-sm py-2 px-2.5 outline-none focus:border-[var(--color-stamp)] transition-colors placeholder:text-[var(--color-slate)]"
+              placeholder="Custom rate %"
+              className="mt-2 w-full bg-[var(--color-bg-soft)] border border-[var(--color-border)] rounded-lg text-sm py-2.5 px-3.5 outline-none focus:border-[var(--color-accent)] transition-colors placeholder:text-[var(--color-text-dim)]"
             />
             {!validRate && (
-              <span className="text-[var(--color-stamp)] text-xs font-mono mt-1 block">
+              <span className="text-red-400 text-xs mt-1.5 block">
                 Rate must be between 0 and 100.
               </span>
             )}
           </div>
 
-          <button
-            type="button"
-            onClick={handleCalculate}
-            disabled={!result}
-            className="w-full py-3 bg-[var(--color-ink)] text-[var(--color-paper)] font-mono text-sm uppercase tracking-wider rounded-sm hover:bg-[var(--color-ink-soft)] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-          >
-            Calculate
-          </button>
-
-          {/* Result breakdown */}
+          {/* Result */}
           {result && (
-            <div className="mt-6 pt-5 border-t border-dashed border-[var(--color-slate)] relative">
-              <dl className="space-y-2 font-mono text-sm">
+            <div className="mt-6 rounded-xl bg-[var(--color-bg-soft)] border border-[var(--color-border)] p-5">
+              <div className="flex items-baseline justify-between mb-4 pb-4 border-b border-[var(--color-border)]">
+                <span className="text-sm text-[var(--color-text-dim)]">
+                  Total payable
+                </span>
+                <span className="font-[family-name:var(--font-mono)] text-2xl font-bold text-[var(--color-success)]">
+                  ₹{formatINR(result.total)}
+                </span>
+              </div>
+
+              <dl className="space-y-2.5 text-sm font-[family-name:var(--font-mono)]">
                 <div className="flex justify-between">
-                  <dt className="text-[var(--color-slate)]">Taxable amount</dt>
+                  <dt className="text-[var(--color-text-dim)] font-sans">
+                    Taxable amount
+                  </dt>
                   <dd>₹{formatINR(result.base)}</dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-[var(--color-slate)]">CGST ({(effectiveRate / 2).toFixed(2)}%)</dt>
+                  <dt className="text-[var(--color-text-dim)] font-sans">
+                    CGST ({(effectiveRate / 2).toFixed(2)}%)
+                  </dt>
                   <dd>₹{formatINR(result.cgst)}</dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-[var(--color-slate)]">SGST ({(effectiveRate / 2).toFixed(2)}%)</dt>
+                  <dt className="text-[var(--color-text-dim)] font-sans">
+                    SGST ({(effectiveRate / 2).toFixed(2)}%)
+                  </dt>
                   <dd>₹{formatINR(result.sgst)}</dd>
                 </div>
-                <div className="flex justify-between text-[var(--color-stamp)] font-semibold">
-                  <dt>Total GST</dt>
+                <div className="flex justify-between text-[var(--color-accent-soft)] font-semibold pt-1">
+                  <dt className="font-sans">Total GST</dt>
                   <dd>₹{formatINR(result.gstAmount)}</dd>
                 </div>
-                <div className="flex justify-between pt-2 border-t border-[var(--color-ink)] text-base font-semibold">
-                  <dt>Total payable</dt>
-                  <dd>₹{formatINR(result.total)}</dd>
-                </div>
               </dl>
-
-              {/* Stamp signature element */}
-              <div
-                className={`absolute -right-2 top-2 select-none pointer-events-none transition-all duration-500 ease-out ${
-                  stamped
-                    ? "opacity-100 scale-100 rotate-[-9deg]"
-                    : "opacity-0 scale-150 rotate-[-9deg]"
-                }`}
-              >
-                <div className="border-[3px] border-[var(--color-stamp)] text-[var(--color-stamp)] rounded-sm px-3 py-1 font-mono text-[10px] uppercase tracking-widest font-bold">
-                  ✓ GST Calculated
-                </div>
-              </div>
             </div>
           )}
         </div>
-
-        {/* perforated bottom edge */}
-        <div
-          className="h-3 w-full"
-          style={{
-            backgroundImage:
-              "radial-gradient(circle, var(--color-ink) 3px, transparent 3px)",
-            backgroundSize: "16px 16px",
-            backgroundPosition: "8px 6px",
-          }}
-        />
       </div>
     </div>
   );
